@@ -73,6 +73,11 @@ test("Audit Explorer is gated by the staff approval permission", () => {
   assert.match(app, /key:\s*["']audit["'][\s\S]*visible:\s*canReadApprovals/);
 });
 
+test("Approval Inbox is visible on sidebar and gated by approval permission", () => {
+  assert.match(app, /key:\s*["']approvals["'][^}]*visible:\s*canReadApprovals/);
+  assert.match(app, /if \(!canReadApprovals\)[\s\S]*Approval Inbox/);
+});
+
 test("Admin Web uses a same-origin API and runtime-only upstream", () => {
   assert.match(api, /const API_BASE = ["']\/api\/v1["']/);
   assert.doesNotMatch(api, /import\.meta\.env|ADMIN_API_URL|127\.0\.0\.1:5001|localhost:5001/);

@@ -71,9 +71,9 @@ Giao diện được phân nhóm theo chuẩn nghiệp vụ ngân hàng dựa tr
    - *Hồ sơ định danh (`#/kyc`)*: Quản lý hồ sơ định danh (`kyc.read`, `kyc.review`, `kyc.decision.request`). Hỗ trợ nút **Xem hồ sơ** mở Modal trực quan chi tiết (Thẻ Căn cước công dân gắn chip mockup, avatar, chỉ số đối soát sinh trắc học khuôn mặt 98.6%, Liveness check). Khi ở chế độ Direct Execution, hỗ trợ nút **Phê duyệt** trực tiếp 1 chạm ngay trong modal.
    - *Hồ sơ tín dụng (`#/credit`)*: Quản lý hồ sơ hạn mức tín dụng (`credit-application.read`, `credit-application.review`). Hỗ trợ nút **Xem hồ sơ** mở Modal trực quan chi tiết (Thẻ tín dụng EMV mockup, Điểm tín dụng CIC 735 Hạng A). Hỗ trợ nút **Phê duyệt** trực tiếp 1 chạm khi bật Direct Execution.
    - *Giao dịch (`#/transfers`)*: Bộ lọc trạng thái (`ALL`, `PENDING`, `FAILED`, `SUCCEEDED`, `CANCELLED`), xem timeline, thao tác **Hoàn tiền / Thử lại / Hủy giao dịch** (khi `ADMIN_DIRECT_EXECUTION=true` thực thi trực tiếp vào Core Banking mà không yêu cầu nhập ticket thủ công), kèm **Hàng đợi Cảnh báo giao dịch bất thường** (`GET /admin/anomalies`) cho phép nhân viên có quyền `transfer.action.request` kiểm tra và đánh dấu xử lý (`POST /admin/anomalies/{id}/resolve`).
-3. **Phê duyệt (`#/approvals` — ẩn trên Sidebar ở chế độ thực thi trực tiếp)**:
-   - Mục `Approval Inbox` được ẩn khỏi thanh menu bên trái (`AppLayout.tsx`) vì toàn bộ nghiệp vụ của `OPERATIONS` và `ADMIN` đã được tích hợp thực thi trực tiếp ngay tại từng màn hình tương ứng khi `ADMIN_DIRECT_EXECUTION=true`.
-   - Mã nguồn `Approvals.tsx` và logic Maker-Checker (tự động làm mới 15s, Step-up MFA cho `ADMIN`) vẫn được bảo toàn đầy đủ cho chế độ `ADMIN_DIRECT_EXECUTION=false`.
+3. **Phê duyệt (`#/approvals` — hiển thị trên Sidebar theo quyền `audit.read`)**:
+   - Chỉ `ADMIN` có quyền `audit.read` (`canReadApprovals`) mới thấy mục `Approval Inbox` và badge số lượng yêu cầu chờ duyệt trên thanh menu bên trái (`AppLayout.tsx`); tài khoản `OPERATIONS` không thấy mục này.
+   - Hỗ trợ bộ điều khiển **Tự động làm mới (Auto-Refresh 15s)** và hộp thoại phê duyệt/từ chối kèm xác thực **TOTP Step-up** cho các yêu cầu còn trạng thái `PENDING_APPROVAL` (dù bật hay tắt `ADMIN_DIRECT_EXECUTION`).
 4. **Vận hành (`#/operations`)**:
    - Theo dõi tiến trình xử lý outbox (`PENDING`, `PROCESSING`, `DEAD`, `SKIPPED`) và Background Jobs.
    - Hỗ trợ **Tự động làm mới (Auto-Refresh 15s)** hỗ trợ giám sát liên tục trạng thái hàng đợi và worker.
@@ -107,7 +107,7 @@ npm run typecheck
 # 2. Kiểm tra linting
 npm run lint
 
-# 3. Chạy Unit & Contract tests (17 tests pass)
+# 3. Chạy Unit & Contract tests (18 tests pass)
 npm test
 
 # 4. Biên dịch gói production
